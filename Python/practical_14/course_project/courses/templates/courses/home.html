@@ -1,0 +1,36 @@
+{% extends 'courses/base.html' %}
+{% block title %}Home - Courses{% endblock %}
+{% block content %}
+<h2>Available Courses</h2>
+
+{% if is_admin %}
+    <p style="margin-bottom: 15px;"><a href="{% url 'course_create' %}" class="btn btn-success">+ Create New Course</a></p>
+{% endif %}
+
+{% for course in courses %}
+<div class="card">
+    <h3>{{ course.title }}</h3>
+    <p>{{ course.description }}</p>
+    <p><strong>Instructor:</strong> {{ course.instructor }} | <strong>Duration:</strong> {{ course.duration }}</p>
+    <p><strong>Enrolled:</strong> {{ course.enrolled_count }}/{{ course.max_students }}</p>
+
+    {% if is_admin %}
+        <a href="{% url 'course_update' course.pk %}" class="btn btn-warning">Edit</a>
+        <a href="{% url 'course_delete' course.pk %}" class="btn btn-danger">Delete</a>
+    {% else %}
+        {% if course.pk in enrolled_course_ids %}
+            <span class="btn btn-success" style="cursor:default;">Enrolled</span>
+        {% elif not course.is_full %}
+            <form method="post" action="{% url 'course_enroll' course.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Enroll</button>
+            </form>
+        {% else %}
+            <span class="btn" style="background:#999;">Full</span>
+        {% endif %}
+    {% endif %}
+</div>
+{% empty %}
+<p>No courses available yet.</p>
+{% endfor %}
+{% endblock %}

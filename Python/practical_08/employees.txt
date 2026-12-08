@@ -1,0 +1,20 @@
+Employee: Pratham Jadhav
+Email: pratham.jadhav@gmail.com
+Mobile: 9876543210
+URL: https://www.linkedin.com/in/pratham-jadhav
+Password: Pratham@123
+ID: EMP-1001
+
+Employee: Rahul Sharma
+Email: rahul.sharma@gmail.com
+Mobile: 8765432109
+URL: https://www.example.com
+Password: Rahul@456
+ID: EMP-1002
+
+Employee: Invalid User
+Email: invalid-email
+Mobile: 12345
+URL: example
+Password: abc
+ID: INVALID

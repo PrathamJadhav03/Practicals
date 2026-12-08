@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Ticket #{{ ticket_id }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+        .container { max-width: 700px; margin: 0 auto; background: white; border-radius: 8px; overflow: hidden; }
+        .header { background: #2c3e50; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .header a { color: #ecf0f1; font-size: 14px; }
+        .chat-box { height: 400px; overflow-y: auto; padding: 15px; border-bottom: 1px solid #ddd; }
+        .message { margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; max-width: 70%; }
+        .message.sent { background: #3498db; color: white; margin-left: auto; }
+        .message.received { background: #ecf0f1; color: #333; }
+        .message.system { background: #fff3cd; color: #856404; text-align: center; max-width: 100%; font-style: italic; }
+        .message small { opacity: 0.7; display: block; margin-top: 3px; }
+        .input-area { display: flex; padding: 15px; gap: 10px; }
+        .input-area input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .input-area button { padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .status { padding: 5px 15px; font-size: 12px; color: #888; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h2>💬 Ticket #{{ ticket_id }} Chat</h2>
+                <small>Logged in as: {{ username }}</small>
+            </div>
+            <a href="/">Back to Home</a>
+        </div>
+
+        <div id="status" class="status">Connecting...</div>
+        <div id="chat-box" class="chat-box">
+            {% for msg in history %}
+            <div class="message {% if msg.sender.username == username %}sent{% else %}received{% endif %}">
+                <strong>{{ msg.sender.username }}</strong>
+                <div>{{ msg.content }}</div>
+                <small>{{ msg.timestamp|date:"H:i:s" }}</small>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="message-input" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const ticketId = '{{ ticket_id }}';
+        const username = '{{ username|escapejs }}';
+        const chatBox = document.getElementById('chat-box');
+        const statusEl = document.getElementById('status');
+
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socket = new WebSocket(
+            protocol + '//' + window.location.host + '/ws/chat/' + ticketId + '/'
+        );
+
+        socket.onopen = function() {
+            statusEl.textContent = 'Connected';
+            statusEl.style.color = '#27ae60';
+        };
+
+        socket.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            addMessage(data);
+        };
+
+        socket.onclose = function() {
+            statusEl.textContent = 'Disconnected';
+            statusEl.style.color = '#e74c3c';
+        };
+
+        socket.onerror = function() {
+            statusEl.textContent = 'Connection Error';
+            statusEl.style.color = '#e74c3c';
+        };
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+
+            if (message && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({
+                    'message': message,
+                    'username': username
+                }));
+                input.value = '';
+            }
+        }
+
+        function addMessage(data) {
+            const div = document.createElement('div');
+            div.className = 'message';
+
+            if (data.type === 'system') {
+                div.className += ' system';
+                div.textContent = data.message;
+            } else {
+                div.className += (data.username === username) ? ' sent' : ' received';
+
+                const senderEl = document.createElement('strong');
+                senderEl.textContent = data.username;
+
+                const bodyEl = document.createElement('div');
+                bodyEl.textContent = data.message;
+
+                const timeEl = document.createElement('small');
+                timeEl.textContent = data.timestamp || '';
+
+                div.appendChild(senderEl);
+                div.appendChild(bodyEl);
+                div.appendChild(timeEl);
+            }
+
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends 'courses/base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h2>Student Registration</h2>
+<form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+        <label>{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+            <p style="color:red;">{{ field.errors.0 }}</p>
+        {% endif %}
+        {% if field.help_text %}
+            <small style="color:#888;">{{ field.help_text }}</small>
+        {% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-success">Register</button>
+</form>
+<p style="margin-top:15px;">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+{% endblock %}

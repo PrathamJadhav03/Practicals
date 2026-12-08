@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Help Desk</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        h1, h2 { color: #333; margin-bottom: 15px; }
+        .card { border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        ul { margin-left: 20px; }
+        li { margin-bottom: 6px; }
+        a { color: #3498db; }
+        code { background: #f8f8f8; padding: 2px 6px; border-radius: 3px; }
+        #live-notifications li { color: #155724; background: #d4edda; padding: 6px 10px; border-radius: 4px; list-style: none; margin-left: -20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎧 Live Help Desk System</h1>
+        <p style="margin-bottom: 15px;">Practical 15: REST API + WebSockets</p>
+
+        <div class="card">
+            <h2>REST API Endpoints</h2>
+            <ul>
+                <li><a href="/api/users/">/api/users/</a> — Users &amp; Registration (<code>/api/users/me/</code>)</li>
+                <li><a href="/api/tickets/">/api/tickets/</a> — Ticket CRUD</li>
+                <li><a href="/api/messages/">/api/messages/</a> — Message CRUD</li>
+                <li><a href="/api/notifications/">/api/notifications/</a> — User Notifications</li>
+            </ul>
+            <p style="margin-top:10px;"><small>Login via <a href="/admin/">/admin/</a> to authenticate for protected API endpoints.</small></p>
+        </div>
+
+        <div class="card">
+            <h2>Recent Tickets &amp; Real-Time Chat</h2>
+            {% if tickets %}
+            <ul>
+                {% for ticket in tickets %}
+                <li>
+                    <strong>#{{ ticket.id }} {{ ticket.title }}</strong> ({{ ticket.status }})
+                    — <a href="/chat/{{ ticket.id }}/">Open Live Chat</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No tickets yet. Open an example chat room: <a href="/chat/1/">/chat/1/</a></p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>WebSocket Endpoints</h2>
+            <ul>
+                <li><code>ws://localhost:8000/ws/chat/&lt;ticket_id&gt;/</code> — Ticket Chat</li>
+                <li><code>ws://localhost:8000/ws/notifications/</code> — Live Notifications</li>
+            </ul>
+            {% if user.is_authenticated %}
+            <p style="margin-top:10px;">Live notifications for <strong>{{ user.username }}</strong>:</p>
+            <ul id="live-notifications"></ul>
+            <script>
+                const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const notifSocket = new WebSocket(proto + '//' + window.location.host + '/ws/notifications/');
+                notifSocket.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    const li = document.createElement('li');
+                    li.textContent = `[${data.timestamp || 'now'}] ${data.message}`;
+                    document.getElementById('live-notifications').prepend(li);
+                };
+            </script>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

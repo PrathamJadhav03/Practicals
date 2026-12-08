@@ -1,0 +1,28 @@
+{% extends 'courses/base.html' %}
+{% block title %}{% if portal_role == 'admin' %}Administrator Login{% else %}Student Login{% endif %}{% endblock %}
+{% block content %}
+<div style="margin-bottom: 20px; display: flex; gap: 10px;">
+    <a href="{% url 'student_login' %}" class="btn {% if portal_role != 'admin' %}btn-primary{% else %}btn-warning{% endif %}">Student Login</a>
+    <a href="{% url 'admin_login' %}" class="btn {% if portal_role == 'admin' %}btn-primary{% else %}btn-warning{% endif %}">Administrator Login</a>
+</div>
+
+<h2>{% if portal_role == 'admin' %}Administrator Login{% else %}Student Login{% endif %}</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">
+        Login as {% if portal_role == 'admin' %}Administrator{% else %}Student{% endif %}
+    </button>
+</form>
+
+{% if portal_role != 'admin' %}
+<p style="margin-top:15px;">Don't have a student account? <a href="{% url 'register' %}">Register here</a></p>
+{% endif %}
+{% endblock %}
